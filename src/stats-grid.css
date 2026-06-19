@@ -28,7 +28,11 @@
   --sg-card-radius: 18px;
   --sg-gap: clamp(14px, 1.6vw, 22px);
   --sg-min-card: 260px;            /* card stops shrinking below this; then wraps */
-  --sg-card-min-h: clamp(380px, 46vw, 540px);
+  /* Fixed card height. 420px on large screens (set in the media query below);
+     a little taller on smaller widths so the illustration keeps its room.
+     Mobile-first default below is for the single-column phone layout. */
+  --sg-card-h: 460px;
+  --sg-card-maxw: 460px;          /* caps card width so it stays portrait */
 
   /* Typography — Montserrat stands in for the brand's proxima-nova. */
   --sg-font: "Montserrat", "proxima-nova", system-ui, -apple-system, "Segoe UI",
@@ -64,10 +68,13 @@
   display: grid;
   gap: var(--sg-gap);
   align-items: stretch;
+  justify-items: center;          /* centre a card in its track (mobile 1-col) */
   /* auto-fit collapses empty tracks; minmax lets cards grow and wrap on small
      screens. 1 col on phones, 2 on tablets, 3 on desktop — all automatic. */
-  grid-template-columns: repeat(auto-fit, minmax(var(--sg-min-card), 1fr));
-  max-width: 1180px;
+  /* min() lets a single card shrink below --sg-min-card on tiny phones instead
+     of forcing horizontal overflow. */
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--sg-min-card), 100%), 1fr));
+  max-width: 1040px;              /* keeps 3 desktop cards comfortably portrait */
   margin-inline: auto;
 }
 
@@ -78,10 +85,11 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;                /* clips the illustration */
-  /* Tall portrait proportion (like the brand cards) so the illustration always
-     has room below the text — at any column width, phone through desktop. */
-  aspect-ratio: 27 / 40;
-  min-height: var(--sg-card-min-h);
+  width: 100%;
+  min-width: 0;                    /* let the card shrink; stops the nowrap value
+                                      inflating the grid track and overflowing */
+  max-width: var(--sg-card-maxw);  /* portrait cap; centred by the grid */
+  height: var(--sg-card-h);        /* fixed height, set per breakpoint */
   container-type: inline-size;     /* enables cqi sizing of the value */
   display: flex;
   flex-direction: column;
@@ -146,17 +154,23 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: var(--sg-art-bottom, 6%);
+  /* Sized and positioned in % of the card's HEIGHT (which is fixed per
+     breakpoint), so the illustration keeps the same proportion whether the
+     card is 420px or 500px tall — and never grows into the text. */
+  bottom: var(--sg-art-bottom, 4%);
+  height: var(--sg-art-h, 55%);
   z-index: 0;
   display: flex;
+  align-items: flex-end;
   justify-content: center;
   pointer-events: none;
   color: var(--sg-ink);
 }
 .sg-card__art svg {
   display: block;
-  height: auto;
-  width: var(--sg-art-size, 82%);
+  height: 100%;            /* fill the art box; width follows the aspect ratio */
+  width: auto;
+  max-width: none;         /* allowed to overflow the card sides (then clipped) */
   fill: currentColor;
 }
 
@@ -166,21 +180,36 @@
    ------------------------------------------------------------------------- */
 .sg-card[data-accent="green"] {
   --sg-accent: #2fe600; --sg-ink: #0c3d00; --sg-tilt: 1.2deg;
-  --sg-art-size: 83%;  --sg-art-bottom: 7%;
+  --sg-art-h: 52%;  --sg-art-bottom: 5%;
 }
 .sg-card[data-accent="pink"] {
   --sg-accent: #e6149b; --sg-ink: #4d0034; --sg-tilt: -1.5deg;
-  --sg-art-size: 160%; --sg-art-bottom: -7%;
+  --sg-art-h: 70%;  --sg-art-bottom: -6%;
 }
 .sg-card[data-accent="blue"] {
   --sg-accent: #2a9cf5; --sg-ink: #0a2540; --sg-tilt: 0deg;
-  --sg-art-size: 91%;  --sg-art-bottom: 16%;
+  --sg-art-h: 40%;  --sg-art-bottom: 12%;
 }
 .sg-card[data-accent="amber"] {
   --sg-accent: #ffb13d; --sg-ink: #4a2c00; --sg-tilt: 1deg;
 }
 .sg-card[data-accent="violet"] {
   --sg-accent: #9b6bff; --sg-ink: #1e0a4d; --sg-tilt: -1deg;
+}
+
+/* ----------------------------------------------------------------------------
+   6b. Responsive card height
+   The card has a FIXED height that steps down as the viewport grows:
+   460px on phones (single column) → 500px on tablets (two columns) →
+   420px on large screens (≥1240px, three columns), as requested.
+   Because the illustration and the value both scale off the card box, the
+   layout stays aligned at every height.
+   ------------------------------------------------------------------------- */
+@media (min-width: 600px) {
+  .sg { --sg-card-h: 500px; }
+}
+@media (min-width: 1240px) {
+  .sg { --sg-card-h: 420px; }
 }
 
 /* ----------------------------------------------------------------------------
