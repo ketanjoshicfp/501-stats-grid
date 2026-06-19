@@ -1,0 +1,245 @@
+/* =============================================================================
+   501 · Stats Grid — component styles
+   -----------------------------------------------------------------------------
+   A reusable, themeable "key metrics" band for a marketing landing page.
+   Visual language matches the 501 brand cards: bright, solid-colour cards with
+   a big bold number and a playful illustration anchored to the bottom.
+
+   WHY THIS APPROACH
+   - Everything is namespaced under `.sg-` (BEM-ish) so the component can be
+     dropped into ANY page/CMS without class collisions.
+   - All visual decisions are exposed as CSS Custom Properties on `.sg`, so a
+     CMS or designer can re-theme the whole block by overriding a handful of
+     variables — no need to touch the rules below.
+   - Per-card colour is driven by TWO variables (`--sg-accent` = card fill,
+     `--sg-ink` = text/illustration) set via a `data-accent` attribute. Add a
+     new colour = add one selector, nothing else.
+   - Layout uses CSS Grid `auto-fit` + `minmax`, so the band is responsive
+     WITHOUT any media queries or JS measuring the viewport.
+   - Motion (count-up, reveal, card tilt) is opt-out via `prefers-reduced-motion`.
+   ========================================================================== */
+
+/* ----------------------------------------------------------------------------
+   1. Design tokens (override these to re-theme)
+   ------------------------------------------------------------------------- */
+.sg {
+  /* Surface / page */
+  --sg-bg: #2c0a3e;                 /* deep 501 purple */
+  --sg-card-radius: 18px;
+  --sg-gap: clamp(14px, 1.6vw, 22px);
+  --sg-min-card: 260px;            /* card stops shrinking below this; then wraps */
+  --sg-card-min-h: clamp(380px, 46vw, 540px);
+
+  /* Typography — Montserrat stands in for the brand's proxima-nova. */
+  --sg-font: "Montserrat", "proxima-nova", system-ui, -apple-system, "Segoe UI",
+             Roboto, sans-serif;
+  --sg-eyebrow-size: clamp(1.25rem, 1.8vw, 1.625rem);   /* 20 → 26px */
+  /* Value scales with the CARD's width (container units) so any length of
+     number — 50 or 800,000,000 — always fits without overflowing. */
+  --sg-value-size: clamp(1.9rem, 12.5cqi, 3.4rem);
+  --sg-caption-size: clamp(1.375rem, 2vw, 1.875rem);     /* 22 → 30px */
+
+  /* Per-card colours — overridden via [data-accent]. */
+  --sg-accent: #2fe600;            /* card fill   */
+  --sg-ink: #0c3d00;               /* text + art  */
+  --sg-tilt: 0deg;                 /* playful rotation */
+
+  display: block;
+  font-family: var(--sg-font);
+  background: var(--sg-bg);
+  padding: clamp(28px, 5vw, 72px) clamp(16px, 4vw, 56px);
+  box-sizing: border-box;
+}
+.sg *,
+.sg *::before,
+.sg *::after { box-sizing: border-box; }
+
+/* ----------------------------------------------------------------------------
+   2. Grid — responsive with zero media queries
+   ------------------------------------------------------------------------- */
+.sg__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sg-gap);
+  align-items: stretch;
+  /* auto-fit collapses empty tracks; minmax lets cards grow and wrap on small
+     screens. 1 col on phones, 2 on tablets, 3 on desktop — all automatic. */
+  grid-template-columns: repeat(auto-fit, minmax(var(--sg-min-card), 1fr));
+  max-width: 1180px;
+  margin-inline: auto;
+}
+
+/* ----------------------------------------------------------------------------
+   3. Card — solid bright surface, illustration clipped at the bottom
+   ------------------------------------------------------------------------- */
+.sg-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;                /* clips the illustration */
+  /* Tall portrait proportion (like the brand cards) so the illustration always
+     has room below the text — at any column width, phone through desktop. */
+  aspect-ratio: 27 / 40;
+  min-height: var(--sg-card-min-h);
+  container-type: inline-size;     /* enables cqi sizing of the value */
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--sg-card-radius);
+  padding: clamp(22px, 2.4vw, 32px);
+  background: var(--sg-accent);
+  color: var(--sg-ink);
+  transform: rotate(var(--sg-tilt));
+  box-shadow: 0 26px 50px -22px rgba(0, 0, 0, 0.55);
+  transition: transform .35s ease, box-shadow .35s ease;
+}
+
+@media (hover: hover) {
+  .sg-card:hover {
+    transform: rotate(var(--sg-tilt)) translateY(-6px);
+    box-shadow: 0 36px 64px -24px rgba(0, 0, 0, 0.6);
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   4. Card text — eyebrow / value / caption
+   Sits above the illustration via z-index.
+   ------------------------------------------------------------------------- */
+.sg-card__eyebrow,
+.sg-card__value,
+.sg-card__caption {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+}
+
+.sg-card__eyebrow {
+  font-size: var(--sg-eyebrow-size);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.sg-card__value {
+  font-size: var(--sg-value-size);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  margin: 0.12em 0 0.14em;
+  font-variant-numeric: tabular-nums;   /* digits don't jiggle while counting */
+  white-space: nowrap;                  /* the number stays on one line */
+}
+
+.sg-card__caption {
+  font-size: var(--sg-caption-size);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+/* ----------------------------------------------------------------------------
+   5. Illustration — anchored to the card bottom, inherits --sg-ink
+   The SVG is decorative (aria-hidden) and injected by JS, so the markup a CMS
+   authors stays clean. fill:currentColor means it auto-recolours with the card.
+   ------------------------------------------------------------------------- */
+.sg-card__art {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--sg-art-bottom, 6%);
+  z-index: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  color: var(--sg-ink);
+}
+.sg-card__art svg {
+  display: block;
+  height: auto;
+  width: var(--sg-art-size, 82%);
+  fill: currentColor;
+}
+
+/* ----------------------------------------------------------------------------
+   6. Per-card colour themes + tilt + illustration sizing
+   Add a colour: one selector. That's the whole contract.
+   ------------------------------------------------------------------------- */
+.sg-card[data-accent="green"] {
+  --sg-accent: #2fe600; --sg-ink: #0c3d00; --sg-tilt: 1.2deg;
+  --sg-art-size: 83%;  --sg-art-bottom: 7%;
+}
+.sg-card[data-accent="pink"] {
+  --sg-accent: #e6149b; --sg-ink: #4d0034; --sg-tilt: -1.5deg;
+  --sg-art-size: 160%; --sg-art-bottom: -7%;
+}
+.sg-card[data-accent="blue"] {
+  --sg-accent: #2a9cf5; --sg-ink: #0a2540; --sg-tilt: 0deg;
+  --sg-art-size: 91%;  --sg-art-bottom: 16%;
+}
+.sg-card[data-accent="amber"] {
+  --sg-accent: #ffb13d; --sg-ink: #4a2c00; --sg-tilt: 1deg;
+}
+.sg-card[data-accent="violet"] {
+  --sg-accent: #9b6bff; --sg-ink: #1e0a4d; --sg-tilt: -1deg;
+}
+
+/* ----------------------------------------------------------------------------
+   7. Count-up entrance + motion safety
+   The text fades/rises in when revealed; JS adds `.is-visible`.
+   ------------------------------------------------------------------------- */
+.sg-card__eyebrow,
+.sg-card__value,
+.sg-card__caption {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.sg-card.is-visible .sg-card__eyebrow { transition-delay: .00s; }
+.sg-card.is-visible .sg-card__value   { transition-delay: .08s; }
+.sg-card.is-visible .sg-card__caption { transition-delay: .16s; }
+.sg-card.is-visible :is(.sg-card__eyebrow, .sg-card__value, .sg-card__caption) {
+  opacity: 1;
+  transform: none;
+}
+
+/* If JS never runs (no-JS / failure), content must still be visible. */
+.sg:not(.sg--enhanced) :is(.sg-card__eyebrow, .sg-card__value, .sg-card__caption) {
+  opacity: 1;
+  transform: none;
+}
+
+/* On narrow screens the tilt looks messy in a single column — straighten up. */
+@media (max-width: 560px) {
+  .sg-card { --sg-tilt: 0deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sg-card,
+  .sg-card__eyebrow,
+  .sg-card__value,
+  .sg-card__caption {
+    transition: none !important;
+  }
+  .sg-card { --sg-tilt: 0deg; transform: none !important; }
+  .sg-card :is(.sg-card__eyebrow, .sg-card__value, .sg-card__caption) {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   8. Optional section heading (used by the demo, not required)
+   ------------------------------------------------------------------------- */
+.sg__heading {
+  text-align: center;
+  margin: 0 auto clamp(24px, 4vw, 48px);
+  max-width: 60ch;
+  color: #fff;
+}
+.sg__heading h2 {
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.4em;
+}
+.sg__heading p { color: rgba(255,255,255,.66); font-size: 1.1rem; margin: 0; }

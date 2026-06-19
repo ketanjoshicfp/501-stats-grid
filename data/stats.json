@@ -1,0 +1,26 @@
+[
+  {
+    "accent": "green",
+    "art": "hands",
+    "eyebrow": "More than",
+    "value": 12000000,
+    "format": "number",
+    "caption": "delighted guests"
+  },
+  {
+    "accent": "pink",
+    "art": "globe",
+    "eyebrow": "Find us in",
+    "value": 50,
+    "format": "number",
+    "caption": "countries"
+  },
+  {
+    "accent": "blue",
+    "art": "dart",
+    "eyebrow": "Over",
+    "value": 800000000,
+    "format": "number",
+    "caption": "darts thrown"
+  }
+]

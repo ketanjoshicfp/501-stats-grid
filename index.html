@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>501 · Stats Grid — demo</title>
+  <meta name="description" content="A reusable, accessible, CMS-agnostic stats / feature-cards band for the 501 landing page." />
+
+  <!-- Brand typeface stand-in (proxima-nova on the live site). -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Component stylesheet (drop-in, namespaced) -->
+  <link rel="stylesheet" href="src/stats-grid.css" />
+
+  <!-- Demo-page chrome only. The component itself does NOT need these. -->
+  <style>
+    body { margin: 0; background: #2c0a3e; color: #fff;
+           font-family: "Montserrat", system-ui, sans-serif; }
+    .page-note { max-width: 70ch; margin: 0 auto; padding: 48px 24px 0;
+                 color: rgba(255,255,255,.55); font-size: .95rem; line-height: 1.6; }
+    .page-note code { color: #2fe600; }
+  </style>
+</head>
+<body>
+
+  <p class="page-note">
+    Demo of the <code>&lt;stats-grid&gt;</code> component — the 501 feature-cards
+    band rebuilt as live, data-driven HTML (no more hand-edited images). The
+    markup below is plain, server-renderable HTML exactly as a CMS would output
+    it. JavaScript only adds the count-up, the reveal, and the decorative
+    illustration; disable JS and the numbers still read correctly.
+  </p>
+
+  <!--
+    ============================================================================
+    USAGE — Mode 1: declarative (recommended for any CMS / SSR)
+    ----------------------------------------------------------------------------
+    - `data-value` holds the RAW number; the visible text is the human fallback.
+    - `data-format="number"` renders 12000000 -> "12,000,000" via Intl.NumberFormat.
+    - `data-suffix` would append e.g. a "+".
+    - `data-accent` picks the colour theme (green | pink | blue | amber | violet).
+    - `data-art`    picks the illustration (hands | globe | dart) — decorative.
+    Everything here is just HTML + data-attributes a CMS can template trivially.
+    ============================================================================
+  -->
+  <stats-grid aria-label="501 by the numbers">
+    <ul class="sg__list">
+      <!-- Card 1 — green / hands -->
+      <li class="sg-card" data-accent="green" data-art="hands">
+        <p class="sg-card__eyebrow">More than</p>
+        <p class="sg-card__value" data-value="12000000" data-format="number">12,000,000</p>
+        <p class="sg-card__caption">delighted guests</p>
+      </li>
+
+      <!-- Card 2 — pink / globe -->
+      <li class="sg-card" data-accent="pink" data-art="globe">
+        <p class="sg-card__eyebrow">Find us in</p>
+        <p class="sg-card__value" data-value="50" data-format="number">50</p>
+        <p class="sg-card__caption">countries</p>
+      </li>
+
+      <!-- Card 3 — blue / dart -->
+      <li class="sg-card" data-accent="blue" data-art="dart">
+        <p class="sg-card__eyebrow">Over</p>
+        <p class="sg-card__value" data-value="800000000" data-format="number">800,000,000</p>
+        <p class="sg-card__caption">darts thrown</p>
+      </li>
+    </ul>
+  </stats-grid>
+
+  <!--
+    USAGE — Mode 3: the SAME component, fed from a CMS JSON endpoint instead of
+    hand-written HTML. Uncomment to try (and comment out the block above):
+    <stats-grid data-src="data/stats.json" aria-label="501 by the numbers"></stats-grid>
+  -->
+
+  <p class="page-note" style="padding-bottom:80px;">
+    See <code>README.md</code> for the four integration modes and the rationale
+    behind each technical choice.
+  </p>
+
+  <!-- defer = non-blocking; the page renders before the script runs -->
+  <script src="src/stats-grid.js" defer></script>
+</body>
+</html>

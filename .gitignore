@@ -1,0 +1,12 @@
+# Confidential — the application email and interview brief. Never publish.
+*.eml
+*.docx
+
+# The brand's raw design export (kept locally as a reference, not shipped).
+krishnas 501.html
+krishnas 501 (standalone).html
+
+# Editor / OS / tooling
+.claude/
+.DS_Store
+node_modules/
